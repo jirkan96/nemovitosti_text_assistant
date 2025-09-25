@@ -1,0 +1,19 @@
+**Podklady k ocenění a literatura**
+
+V rámci součinnosti byly poskytnuty následující podklady (k {{ datum_výkazů }}):
+{% if podklady %}
+{% for p in podklady %}- {{ p }}
+{% endfor %}
+{% else %}- {{ DOPLNIT }}{% endif %}
+
+Zpracovatel využil rovněž podklady z veřejně dostupných zdrojů:
+{% if podklady_veřejné %}
+{% for p in podklady_veřejné %}- {{ p }}
+{% endfor %}
+{% else %}- {{ DOPLNIT }}{% endif %}
+
+Odborná literatura (typicky neměnná):
+{% if literatura %}
+{% for p in literatura %}- {{ p }}
+{% endfor %}
+{% else %}- {{ DOPLNIT }}{% endif %}

@@ -1,0 +1,45 @@
+{
+  "1_1": {
+    "společnost": "SPILBERK SPV beta s.r.o.",
+    "ič_společnosti": "01890409",
+    "sídlo_společnosti": "Jaselská 206/27, 602 00 Brno",
+    "rejstřík_popis": "Krajský soud v Brně, oddíl C, vložka 98185",
+    "vlastník_fondu": "Název fondu s.r.o.",
+    "ič_fondu": "12345678",
+    "sídlo_fondu": "Ulice 1, Praha",
+    "právní_opora": "§ 196 zákona č. 240/2013 Sb.",
+    "datum_ocenění": "2024-12-31"
+  },
+  "1_2": {
+    "datum_výkazů": "2024-12-31",
+    "podklady": [
+      "Výkaz zisků a ztrát",
+      "Rozvaha",
+      "Soupis pohledávek a závazků",
+      "Projektová dokumentace",
+      "Rozpočet projektu"
+    ],
+    "podklady_veřejné": [
+      "Obchodní rejstřík",
+      "Katastr nemovitostí"
+    ],
+    "literatura": [
+      "Mařík 2003",
+      "Mařík 2018",
+      "OZ",
+      "ZOK",
+      "ZISIF",
+      "Vyhl. 244/2013",
+      "Zákon o účetnictví"
+    ]
+  },
+  "2_4": {
+    "společnost": "SPILBERK SPV beta s.r.o.",
+    "ič_společnosti": "01890409",
+    "vlastník_fondu": "Název fondu s.r.o.",
+    "ič_fondu": "12345678",
+    "datum_ocenění": "2024-12-31",
+    "částka_číslem": "12 345 678",
+    "částka_slovy": "dvanáct milionů tři sta čtyřicet pět tisíc šest set sedmdesát osm"
+  }
+}
