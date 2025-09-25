@@ -30,7 +30,7 @@ if section == "1_1":
     ič_fondu = st.text_input("IČ fondu")
     sídlo_fondu = st.text_input("Sídlo fondu")
     právní_opora = st.text_input("Právní opora (např. § 196 ZISIF)")
-    datum_ocenění = st.text_input("Datum ocenění (YYYY-MM-DD)")
+    datum_ocenění = st.text_input("Datum ocenění (DD.MM.YYYY)")
 
     if st.button("Vygenerovat text"):
         inputs = {
@@ -49,7 +49,7 @@ if section == "1_1":
 
 elif section == "1_2":
     st.subheader("1.2 Podklady a literatura")
-    datum_výkazů = st.text_input("Datum výkazů (YYYY-MM-DD)")
+    datum_výkazů = st.text_input("Datum výkazů (DD.MM.YYYY)")
     podklady = st.text_area("Podklady (každý na nový řádek)")
     podklady_veřejné = st.text_area("Veřejné zdroje (každý na nový řádek)", "Obchodní rejstřík\nKatastr nemovitostí")
     literatura = st.text_area("Literatura (každý na nový řádek)", "Mařík 2003\nMařík 2018\nOZ\nZOK\nZISIF\nVyhl. 244/2013\nZákon o účetnictví")
@@ -70,7 +70,7 @@ elif section == "2_4":
     ič_společnosti = st.text_input("IČ společnosti")
     vlastník_fondu = st.text_input("Vlastník – fond")
     ič_fondu = st.text_input("IČ fondu")
-    datum_ocenění = st.text_input("Datum ocenění (YYYY-MM-DD)")
+    datum_ocenění = st.text_input("Datum ocenění (DD.MM.YYYY)")
     částka_číslem = st.text_input("Částka číslem (Kč)")
     částka_slovy = st.text_input("Částka slovy")
 
