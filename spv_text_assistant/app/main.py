@@ -3,6 +3,9 @@ from pydantic import BaseModel
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from typing import Optional, Dict, Any, List
 import os, json
+from fastapi.responses import FileResponse
+from docxtpl import DocxTemplate
+import tempfile
 from .rules import required_fields_by_section
 
 TEMPLATES_DIR = os.path.join(os.path.dirname(__file__), "templates")
@@ -15,6 +18,9 @@ env = Environment(
 class RenderRequest(BaseModel):
     section: str
     inputs: Dict[str, Any]
+class ExportRequest(BaseModel):
+    kapitoly: dict
+    metadata: dict | None = None
 
 class RenderResponse(BaseModel):
     text: str
@@ -47,3 +53,35 @@ def render_section(req: RenderRequest):
     markdown = template.render(**req.inputs, DOPLNIT="[DOPLNIT]")
 
     return RenderResponse(text=markdown, missing=missing)
+@app.post("/export_docx")
+def export_docx(req: ExportRequest):
+    sablona_path = os.path.join(TEMPLATES_DIR, "sablona.docx")
+    if not os.path.exists(sablona_path):
+        return {"error": "sablona.docx nenalezena v app/templates"}
+
+    ctx = {}
+    # kapitoly (uložené texty)
+    for k, v in (req.kapitoly or {}).items():
+        ctx[f"text_{k}"] = v
+
+    # metadata (společnost, datum)
+    if req.metadata:
+        mapping = {
+            "společnost": "spolecnost",
+            "datum_ocenění": "datum_oceneni",
+            "datum_oceneni": "datum_oceneni",
+        }
+        for k, v in req.metadata.items():
+            ctx[mapping.get(k, k)] = v
+
+    doc = DocxTemplate(sablona_path)
+    doc.render(ctx)
+
+    tmp = tempfile.NamedTemporaryFile(delete=False, suffix=".docx")
+    doc.save(tmp.name)
+
+    return FileResponse(
+        tmp.name,
+        filename="vystup.docx",
+        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    )

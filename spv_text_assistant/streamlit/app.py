@@ -1,6 +1,7 @@
 import streamlit as st
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 import os, json
+import requests
 
 st.set_page_config(page_title="SPV Textační asistent (MVP)", layout="centered")
 
@@ -86,3 +87,38 @@ elif section == "2_4":
         }
         md = render(section, inputs)
         st.markdown(md)
+
+st.header("Export do DOCX")
+st.caption(
+    "Používá šablonu `app/templates/sablona.docx`. "
+    "Do šablony vlož placeholdry: {{ text_1_1 | safe }}, {{ text_1_2 | safe }}, "
+    "{{ text_2_4 | safe }}, {{ spolecnost }}, {{ datum_oceneni }}."
+)
+
+col1, col2 = st.columns(2)
+with col1:
+    meta_spolecnost = st.text_input("Společnost (do šablony)")
+with col2:
+    meta_datum = st.text_input("Datum ocenění (např. 31.12.2024)")
+
+if st.button("Vygenerovat a stáhnout DOCX"):
+    payload = {
+        "kapitoly": st.session_state.get("texts", {}),
+        "metadata": {"společnost": meta_spolecnost, "datum_ocenění": meta_datum},
+    }
+    backend_url = os.environ.get("BACKEND_URL", "http://127.0.0.1:8000")
+    try:
+        r = requests.post(f"{backend_url}/export_docx", json=payload, timeout=60)
+        if r.status_code == 200 and r.headers.get("content-type", "").startswith(
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        ):
+            st.download_button(
+                "Stáhnout DOCX",
+                data=r.content,
+                file_name="vystup.docx",
+                mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            )
+        else:
+            st.error(f"Export selhal: {r.status_code} {r.text}")
+    except Exception as e:
+        st.error(f"Chyba při volání exportu: {e}")
