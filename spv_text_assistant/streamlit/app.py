@@ -88,6 +88,10 @@ elif section == "2_4":
         md = render(section, inputs)
         st.markdown(md)
 
+from docxtpl import DocxTemplate
+from io import BytesIO
+import os
+
 st.header("Export do DOCX")
 st.caption(
     "Používá šablonu `app/templates/sablona.docx`. "
@@ -102,23 +106,34 @@ with col2:
     meta_datum = st.text_input("Datum ocenění (např. 31.12.2024)")
 
 if st.button("Vygenerovat a stáhnout DOCX"):
-    payload = {
-        "kapitoly": st.session_state.get("texts", {}),
-        "metadata": {"společnost": meta_spolecnost, "datum_ocenění": meta_datum},
-    }
-    backend_url = os.environ.get("BACKEND_URL", "http://127.0.0.1:8000")
-    try:
-        r = requests.post(f"{backend_url}/export_docx", json=payload, timeout=60)
-        if r.status_code == 200 and r.headers.get("content-type", "").startswith(
-            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-        ):
-            st.download_button(
-                "Stáhnout DOCX",
-                data=r.content,
-                file_name="vystup.docx",
-                mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-            )
-        else:
-            st.error(f"Export selhal: {r.status_code} {r.text}")
-    except Exception as e:
-        st.error(f"Chyba při volání exportu: {e}")
+    # 1) Připrav kontext
+    ctx = {}
+    # texty kapitol uložené během generování (viz dřívější st.session_state['texts'])
+    for k, v in st.session_state.get("texts", {}).items():
+        # očekáváme klíče "1_1","1_2","2_4" -> v šabloně jsou jako {{ text_1_1 }} atd.
+        ctx[f"text_{k}"] = v
+
+    # metadata
+    ctx["spolecnost"] = meta_spolecnost
+    # sjednotíme název placeholderu v šabloně na datum_oceneni
+    ctx["datum_oceneni"] = meta_datum
+
+    # 2) Najdi šablonu
+    template_path = os.path.join(os.path.dirname(__file__), "..", "app", "templates", "sablona.docx")
+    if not os.path.exists(template_path):
+        st.error("Šablona sablona.docx nebyla nalezena v app/templates/")
+    else:
+        # 3) Render a stažení
+        doc = DocxTemplate(template_path)
+        doc.render(ctx)
+
+        buffer = BytesIO()
+        doc.save(buffer)
+        buffer.seek(0)
+
+        st.download_button(
+            "Stáhnout DOCX",
+            data=buffer,
+            file_name="vystup.docx",
+            mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        )
